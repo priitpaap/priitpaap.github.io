@@ -307,40 +307,40 @@ http://10.100.0.4/lam/
     | Login method | `Fixed list` |
     | List of valid users | `cn=admin,dc=firma,dc=lan` |
 
-   ![server](assets/openldap/server.jpg){ width="75%" }
+    ![server](assets/openldap/server.jpg){ width="75%" }
 
 4. Muuda samalt lehelt õigeks ka ajavöönd:
 
-![timezone](assets/openldap/timezone.jpg){ width="75%" }
+    ![timezone](assets/openldap/timezone.jpg){ width="75%" }
 
 5. Määra ka tree suffix vastavalt oma domeenile:
 
-![tree](assets/openldap/tree.jpg){ width="75%" }
+    ![tree](assets/openldap/tree.jpg){ width="75%" }
 
 
-5. Määra **Account types** vahelehel kasutajate ja gruppide asukohad ja kontrolli **Modules** vaates mooduleid:
+6. Määra **Account types** vahelehel kasutajate ja gruppide asukohad ja kontrolli **Modules** vaates mooduleid:
 
     | Kontotüüp | LDAP suffix | Moodulid |
     |---|---|---|
     | Users | `ou=kasutajad,dc=firma,dc=lan` | Personal (`inetOrgPerson`), Unix (`posixAccount`), Shadow (`shadowAccount`) |
     | Groups | `ou=grupid,dc=firma,dc=lan` | Unix (`posixGroup`) |
 
-![accounts](assets/openldap/accounts.jpg){ width="75%" }
+    ![accounts](assets/openldap/accounts.jpg){ width="75%" }
 
 
-6. **Module settings** vaates kasuta UID-de ja GID-de jaoks vahemikku **10000–19999**, et need ei kattuks labori kohalike kontodega.
+7. **Module settings** vaates kasuta UID-de ja GID-de jaoks vahemikku **10000–19999**, et need ei kattuks labori kohalike kontodega.
 
-![userrange](assets/openldap/userrange.jpg){ width="75%" }
-![grouprange](assets/openldap/grouprange.jpg){ width="75%" }
+    ![userrange](assets/openldap/userrange.jpg){ width="75%" }
+    ![grouprange](assets/openldap/grouprange.jpg){ width="75%" }
 
 
-7. Muuda profiili "lam" seadistusparool **Edit general settings** lehelt:
+8. Muuda profiili "lam" seadistusparool **Edit general settings** lehelt:
 
-![profilepass](assets/openldap/profilepass.jpg){ width="75%" }
+    ![profilepass](assets/openldap/profilepass.jpg){ width="75%" }
 
-8. Salvesta seaded. 
+9. Salvesta seaded. 
 
-9. Naase LAM-i sisselogimislehele. Logi sisse kontoga **`admin`** ja kasuta **LDAP-i administraatori parooli**.
+10. Naase LAM-i sisselogimislehele. Logi sisse kontoga **`admin`** ja kasuta **LDAP-i administraatori parooli**.
 
 ---
 
