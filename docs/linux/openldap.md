@@ -294,6 +294,8 @@ http://10.100.0.4/lam/
 
 ### LAM-i serveriprofiil
 
+Ära logi sisse, vaid enne tee mõned seadistused.
+
 1. Ava **LAM configuration → Edit server profiles**.
 2. Vali profiil **lam**. Selle algne seadistusparool on **`lam`**.
 3. Määra **General settings** vaates järgmised väärtused:
@@ -305,16 +307,19 @@ http://10.100.0.4/lam/
     | Login method | `Fixed list` |
     | List of valid users | `cn=admin,dc=firma,dc=lan` |
 
-4. Määra **Account types** vaates asukohad ja kontrolli **Modules** vaates mooduleid:
+   ![server](assets/openldap/server.jpg){ width="75%" }
+
+
+5. Määra **Account types** vaates asukohad ja kontrolli **Modules** vaates mooduleid:
 
     | Kontotüüp | LDAP suffix | Moodulid |
     |---|---|---|
     | Users | `ou=kasutajad,dc=firma,dc=lan` | Personal (`inetOrgPerson`), Unix (`posixAccount`), Shadow (`shadowAccount`) |
     | Groups | `ou=grupid,dc=firma,dc=lan` | Unix (`posixGroup`) |
 
-5. **Module settings** vaates kasuta UID-de ja GID-de jaoks vahemikku **10000–19999**, et need ei kattuks labori kohalike kontodega.
-6. Salvesta profiil. Muuda profiili seadistusparool ning **Edit general settings** kaudu ka üldseadistuse algne parool `lam`.
-7. Naase LAM-i sisselogimislehele. Logi sisse kontoga **`cn=admin,dc=firma,dc=lan`** ja kasuta **LDAP-i administraatori parooli**.
+6. **Module settings** vaates kasuta UID-de ja GID-de jaoks vahemikku **10000–19999**, et need ei kattuks labori kohalike kontodega.
+7. Salvesta profiil. Muuda profiili seadistusparool ning **Edit general settings** kaudu ka üldseadistuse algne parool `lam`.
+8. Naase LAM-i sisselogimislehele. Logi sisse kontoga **`cn=admin,dc=firma,dc=lan`** ja kasuta **LDAP-i administraatori parooli**.
 
 LAM-i seadistusparool ja LDAP-i administraatori parool on eri asjade jaoks.
 
