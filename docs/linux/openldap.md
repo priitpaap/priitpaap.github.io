@@ -317,11 +317,21 @@ http://10.100.0.4/lam/
     | Users | `ou=kasutajad,dc=firma,dc=lan` | Personal (`inetOrgPerson`), Unix (`posixAccount`), Shadow (`shadowAccount`) |
     | Groups | `ou=grupid,dc=firma,dc=lan` | Unix (`posixGroup`) |
 
-6. **Module settings** vaates kasuta UID-de ja GID-de jaoks vahemikku **10000–19999**, et need ei kattuks labori kohalike kontodega.
-7. Salvesta profiil. Muuda profiili seadistusparool ning **Edit general settings** kaudu ka üldseadistuse algne parool `lam`.
-8. Naase LAM-i sisselogimislehele. Logi sisse kontoga **`cn=admin,dc=firma,dc=lan`** ja kasuta **LDAP-i administraatori parooli**.
+![accounts](assets/openldap/accounts.jpg){ width="75%" }
 
-LAM-i seadistusparool ja LDAP-i administraatori parool on eri asjade jaoks.
+
+6. **Module settings** vaates kasuta UID-de ja GID-de jaoks vahemikku **10000–19999**, et need ei kattuks labori kohalike kontodega.
+
+![userrange](assets/openldap/userrange.jpg){ width="75%" }
+![grouprange](assets/openldap/grouprange.jpg){ width="75%" }
+
+
+7. Muuda profiili "lam" seadistusparool **Edit general settings** lehelt:
+
+![profilepass](assets/openldap/profilepass.jpg){ width="75%" }
+
+
+8. Naase LAM-i sisselogimislehele. Logi sisse kontoga **`admin`** ja kasuta **LDAP-i administraatori parooli**.
 
 ---
 
