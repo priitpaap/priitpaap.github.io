@@ -256,9 +256,7 @@ Siin küsitakse **LDAP-i administraatori parooli**. Eduka impordi korral kuvatak
 Kontrolli loodud kasutajat ja tema parooli:
 
 ```bash
-LDAPTLS_CACERT=/etc/ldap/tls/ldap.crt \
-ldapwhoami -x -ZZ -H ldap://ldap.firma.lan \
-  -D uid=mart,ou=kasutajad,dc=firma,dc=lan -W
+sudo LDAPTLS_CACERT=/etc/ldap/tls/ldap.crt ldapwhoami -x -ZZ -H ldap://ldap.firma.lan -D uid=mart,ou=kasutajad,dc=firma,dc=lan -W
 ```
 
 Sisesta nüüd **Mardi parool**. Vastuses peab olema `dn:uid=mart,ou=kasutajad,dc=firma,dc=lan`.
