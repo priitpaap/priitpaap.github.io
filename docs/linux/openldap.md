@@ -309,8 +309,16 @@ http://10.100.0.4/lam/
 
    ![server](assets/openldap/server.jpg){ width="75%" }
 
+4. Muuda samalt lehelt õigeks ka ajavöönd:
 
-5. Määra **Account types** vaates asukohad ja kontrolli **Modules** vaates mooduleid:
+![timezone](assets/openldap/timezone.jpg){ width="75%" }
+
+5. Määra ka tree suffix vastavalt oma domeenile:
+
+![tree](assets/openldap/tree.jpg){ width="75%" }
+
+
+5. Määra **Account types** vahelehel kasutajate ja gruppide asukohad ja kontrolli **Modules** vaates mooduleid:
 
     | Kontotüüp | LDAP suffix | Moodulid |
     |---|---|---|
@@ -330,8 +338,9 @@ http://10.100.0.4/lam/
 
 ![profilepass](assets/openldap/profilepass.jpg){ width="75%" }
 
+8. Salvesta seaded. 
 
-8. Naase LAM-i sisselogimislehele. Logi sisse kontoga **`admin`** ja kasuta **LDAP-i administraatori parooli**.
+9. Naase LAM-i sisselogimislehele. Logi sisse kontoga **`admin`** ja kasuta **LDAP-i administraatori parooli**.
 
 ---
 
