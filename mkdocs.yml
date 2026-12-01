@@ -111,6 +111,7 @@ nav:
     - DNS serveri seadistamine: linux/dns.md
     - Veebiserveri seadistamine koos Wordpressiga: linux/webserver.md
     - Samba failiserveri seadistamine: linux/samba.md
+    - OpenLDAP seadistamine: linux/openldap.md
 - Automatiseerimine:
   - Ansible:
     - Ansible ülevaade: ansible/ansibleintro.md
