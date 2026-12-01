@@ -248,9 +248,7 @@ Kasutaja `gidNumber` peab vastama tema põhigrupi GID-le. Vali kasutamata numbri
 ```bash
 chmod 600 /root/kasutaja.ldif
 
-LDAPTLS_CACERT=/etc/ldap/tls/ldap.crt \
-ldapadd -x -ZZ -H ldap://ldap.firma.lan \
-  -D cn=admin,dc=firma,dc=lan -W -f /root/kasutaja.ldif
+sudo env LDAPTLS_CACERT=/etc/ldap/tls/ldap.crt ldapadd -x -ZZ -H ldap://ldap.firma.lan -D 'cn=admin,dc=firma,dc=lan' -W -f /root/kasutaja.ldif
 ```
 
 Siin küsitakse **LDAP-i administraatori parooli**. Eduka impordi korral kuvatakse mõlema kirje kohta `adding new entry`.
