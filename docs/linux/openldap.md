@@ -10,7 +10,7 @@ Selles juhendis:
 
 - Mis on LDAP ja kuidas keskne autentimine töötab
 - Kuidas paigaldada OpenLDAP ja LDAP Account Manager (LAM)
-- Kuidas luua LAM-is Linuxi kasutajaid ja gruppe
+- Kuidas luua Linuxi kasutajaid ja gruppe käsurealt ning LAM-is
 - Kuidas lubada LDAP-kasutajaga klientarvutisse sisselogimine
 
 ---
@@ -106,7 +106,7 @@ Kontrolli kataloogi juurt:
 ldapsearch -x -LLL -H ldap://localhost -b dc=firma,dc=lan -s base dn
 ```
 
-Vastuses peab olema `dn: dc=firma,dc=lan`. LDAP-i administraatori DN on selles näites **`cn=admin,dc=firma,dc=lan`**; see on LDAP-i konto, mitte Linuxi `root`.
+Vastuses peab olema `dn: dc=firma,dc=lan`. LDAP-i administraatori DN on selles näites **`cn=admin,dc=firma,dc=lan`**.
 
 ---
 
@@ -196,7 +196,80 @@ Oodatud vastus on **`anonymous`**. See tähendab, et krüpteeritud ühendus õnn
 
 ---
 
-## 4. LDAP Account Manageri paigaldus
+## 4. Grupi ja kasutaja importimine käsurealt
+
+**Järgmised tegevused tee LDAP-serveris.** Näites lisame grupi `tehnikud` ja kasutaja `mart`. Valmiskujul LDIF-faili saab samal viisil importida ka mitme kasutajaga.
+
+### Parooliräsi loomine
+
+Genereeri Mardile valitud parooli räsi:
+
+```bash
+slappasswd
+```
+
+Sisesta parool kaks korda ja kopeeri väljundist kogu räsi koos algusega `{SSHA}`.
+
+### LDIF-fail
+
+Loo fail:
+
+```bash
+nano /root/kasutaja.ldif
+```
+
+Lisa järgmine sisu. Asenda `ASENDA_PAROOLIRASIGA` genereeritud **terve räsiga**. Kirjete vahele jäta tühi rida.
+
+```ldif
+dn: cn=tehnikud,ou=grupid,dc=firma,dc=lan
+objectClass: posixGroup
+cn: tehnikud
+gidNumber: 11000
+
+dn: uid=mart,ou=kasutajad,dc=firma,dc=lan
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: mart
+cn: Mart Tamm
+givenName: Mart
+sn: Tamm
+uidNumber: 11000
+gidNumber: 11000
+homeDirectory: /home/mart
+loginShell: /bin/bash
+userPassword: ASENDA_PAROOLIRASIGA
+```
+
+Kasutaja `gidNumber` peab vastama tema põhigrupi GID-le. Vali kasutamata numbrid: UID peab olema unikaalne kasutajate ja GID gruppide seas.
+
+### Import ja kontroll
+
+```bash
+chmod 600 /root/kasutaja.ldif
+
+LDAPTLS_CACERT=/etc/ldap/tls/ldap.crt \
+ldapadd -x -ZZ -H ldap://ldap.firma.lan \
+  -D cn=admin,dc=firma,dc=lan -W -f /root/kasutaja.ldif
+```
+
+Siin küsitakse **LDAP-i administraatori parooli**. Eduka impordi korral kuvatakse mõlema kirje kohta `adding new entry`.
+
+Kontrolli loodud kasutajat ja tema parooli:
+
+```bash
+LDAPTLS_CACERT=/etc/ldap/tls/ldap.crt \
+ldapwhoami -x -ZZ -H ldap://ldap.firma.lan \
+  -D uid=mart,ou=kasutajad,dc=firma,dc=lan -W
+```
+
+Sisesta nüüd **Mardi parool**. Vastuses peab olema `dn:uid=mart,ou=kasutajad,dc=firma,dc=lan`.
+
+Pärast LAM-i seadistamist näed seal ka käsurealt loodud kontot. Edasistes kliendi testides võid kasutaja `liisa` asemel kasutada ka `mart`.
+
+---
+
+## 5. LDAP Account Manageri paigaldus
 
 Paigalda LAM koos Apache'i ja PHP-ga:
 
@@ -251,7 +324,7 @@ LAM-i seadistusparool ja LDAP-i administraatori parool on eri asjade jaoks.
 
 ---
 
-## 5. Grupi ja kasutaja loomine LAM-is
+## 6. Grupi ja kasutaja loomine LAM-is
 
 Loo esmalt **Groups → New group** kaudu Unix-grupp:
 
@@ -277,7 +350,7 @@ Määra **Set password** abil kasutajale vähemalt 10 märgi pikkune parool ja s
 
 ---
 
-## 6. Kliendi ettevalmistus ja sertifikaat
+## 7. Kliendi ettevalmistus ja sertifikaat
 
 **Järgmised tegevused tee Debian klientarvutis.**
 
@@ -305,7 +378,7 @@ Oodatud vastus on **`anonymous`**. Enne SSSD seadistamist peab see kontroll õnn
 
 ---
 
-## 7. SSSD seadistamine
+## 8. SSSD seadistamine
 
 Loo fail:
 
@@ -370,7 +443,7 @@ systemctl status sssd
 
 ---
 
-## 8. Kasutaja ja sisselogimise kontroll
+## 9. Kasutaja ja sisselogimise kontroll
 
 Kontrolli klientarvutis:
 
