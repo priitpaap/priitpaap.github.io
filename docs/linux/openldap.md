@@ -342,31 +342,28 @@ http://10.100.0.4/lam/
 
 10. Naase LAM-i sisselogimislehele. Logi sisse kontoga **`admin`** ja kasuta **LDAP-i administraatori parooli**.
 
+![login](assets/openldap/login.jpg){ width="75%" }
+
+
 ---
 
 ## 6. Grupi ja kasutaja loomine LAM-is
 
-Loo esmalt **Groups → New group** kaudu Unix-grupp:
+Loo esmalt **Accounts** lingilt **Groups → New group** kaudu Unix-grupp (soovitan enne luua grupi, ses vahest muidu LAM ei suuda kasutajat salvestada):
 
 | Väli | Näidisväärtus |
 |---|---|
-| Group name | `praktika` |
-| GID number | `10000` |
+| Group name | `liisa` |
+| GID number | `10001` |
 
-Seejärel loo **Users → New user** kaudu kasutaja. Täida isikuandmed ja **Unix** vaates järgmised väljad:
+Seejärel loo **Users → New user** kaudu kasutaja. Täida isikuandmetest vaikimisi perenimi sest seda kasutatekse kasutajanimena vaikimisi (saab muuta LAM seadetest). Seejärel Unix lehelt vaata üle kasutaja seaded.
 
-| Väli | Näidisväärtus |
-|---|---|
-| First name / Last name | `Liisa` / `Kask` |
-| User name | `liisa` |
-| UID number | `10000` |
-| Primary group | `praktika` |
-| Home directory | `/home/liisa` |
-| Login shell | `/bin/bash` |
+![createuser](assets/openldap/createuser.jpg){ width="75%" }
+![createuser2](assets/openldap/createuser2.jpg){ width="75%" }
 
-Määra **Set password** abil kasutajale vähemalt 10 märgi pikkune parool ja salvesta konto. Esimeseks testiks jäta parooli sundvahetus välja. LAM-i kaudu pole vaja kodukausta serverisse luua — selle loob klient esimesel sisselogimisel.
 
-**Ära loo sama kasutajat klientarvutisse käsuga `adduser`.** Kasutajaandmed peab klient saama LDAP-ist.
+Määra **Set password** nupu abil kasutajale vähemalt 10 märgi pikkune parool ja **salvesta** konto. Esimeseks testiks jäta parooli sundvahetus välja. LAM-i kaudu pole vaja kodukausta serverisse luua — selle loob klient esimesel sisselogimisel.
+
 
 ---
 
@@ -464,46 +461,11 @@ systemctl status sssd
 
 ## 9. Kasutaja ja sisselogimise kontroll
 
-Kontrolli klientarvutis:
+Klientarvutis saad olemasoleva kasutajaga välja logida ja **proovida sisse logida ühe loodud LDAP kasutajaga**.
 
-```bash
-getent passwd liisa
-id liisa
-```
+Kontrolli ka kasutaja sisse logimisel, kas talle on tekkinud ka koduakust
 
-Näha peavad olema LDAP-is määratud UID, grupp, kodukaust ja käsukest. Pelgalt `id` õnnestumine ei tõesta veel parooliga autentimist.
-
-Kontrolli kasutaja LDAP-parooli:
-
-```bash
-ldapwhoami -x -ZZ -H ldap://ldap.firma.lan -D uid=liisa,ou=kasutajad,dc=firma,dc=lan -W
-```
-
-Sisesta **Liisa parool**. Vastuses peab olema tema DN.
-
-Nüüd ava **klientarvuti tavalise kohaliku kasutaja** terminal ning proovi:
-
-```bash
-su - liisa
-```
-
-Sisesta LDAP-is määratud parool. Ära tee seda kontrolli `root`-kasutajana, sest tema saab kasutajat vahetada parooli küsimata.
-
-Pärast sisselogimist kontrolli:
-
-```bash
-whoami
-id
-pwd
-ls -ld /home/liisa
-touch /home/liisa/kontroll.txt
-```
-
-Oodatud kasutaja on `liisa`, kodukaust `/home/liisa` ning testfaili loomine peab õnnestuma. Proovi sisse logida ka klientarvuti sisselogimisaknast või tekstikonsoolist. Kui kasutajat loendis ei näidata, sisesta tema nimi käsitsi.
-
-!!! info "Kodukaust ei ole võrguketas"
-
-    Keskne konto ei jaga automaatselt kasutaja faile arvutite vahel. Siin loodud `/home/liisa` asub klientarvuti kohalikul kettal.
+Oodatud kasutaja on näiteks `liisa`, kodukaust `/home/liisa`.
 
 ---
 
