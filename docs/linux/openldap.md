@@ -410,7 +410,6 @@ Lisa sisu:
 
 ```ini
 [sssd]
-config_file_version = 2
 domains = firma.lan
 
 [domain/firma.lan]
