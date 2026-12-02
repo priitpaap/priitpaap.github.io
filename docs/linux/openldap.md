@@ -56,7 +56,9 @@ Klient algatab ühendused serverisse. Kui kasutad tulemüüri, luba vajalikud ü
 
 **Asenda näidisväärtused ülesandes nõutud väärtustega.** Näidiskasutaja on `liisa` ja grupp `praktika`.
 
-Serveri nimi peab nii serveris kui ka kliendis lahenema õigeks IP-aadressiks. Loo oma DNS-serveris sobiv A-kirje. Kui DNS-kirjet veel pole, lisa **mõlema masina** faili `/etc/hosts`:
+Serveri nimi peab nii serveris kui ka kliendis lahenema õigeks IP-aadressiks. **Loo oma DNS-serveris sobiv A-kirje**. 
+
+Kui DNS-kirjet veel pole, lisa **mõlema masina** faili `/etc/hosts`:
 
 ```text
 10.100.0.4 ldap.firma.lan ldap
@@ -77,9 +79,9 @@ getent hosts ldap.firma.lan
 **Järgmised tegevused tee LDAP-serveris.**
 
 ```bash
-apt update
-apt install slapd ldap-utils openssl openssh-server
-dpkg-reconfigure slapd
+sudo apt update
+sudo apt install slapd ldap-utils openssl openssh-server
+sudo dpkg-reconfigure slapd
 ```
 
 Paigaldamisel küsitakse LDAP-i administraatori parooli. Ümberseadistamisel saad määrata ka domeeni:
@@ -96,8 +98,8 @@ Paigaldamisel küsitakse LDAP-i administraatori parooli. Ümberseadistamisel saa
 Tee see algseadistus **enne kasutajate loomist**: ümberseadistamine võib senise kataloogi asendada.
 
 ```bash
-systemctl enable --now slapd
-systemctl status slapd
+sudo systemctl enable --now slapd
+sudo systemctl status slapd
 ```
 
 Kontrolli kataloogi juurt:
@@ -115,7 +117,7 @@ Vastuses peab olema `dn: dc=firma,dc=lan`. LDAP-i administraatori DN on selles n
 Loo fail:
 
 ```bash
-nano /root/struktuur.ldif
+sudo nano /root/struktuur.ldif
 ```
 
 Lisa järgmine sisu. **Kirjete vahele jäta tühi rida.**
@@ -133,7 +135,7 @@ ou: grupid
 Lisa kirjed kataloogi:
 
 ```bash
-ldapadd -x -H ldap://localhost -D cn=admin,dc=firma,dc=lan -W -f /root/struktuur.ldif
+sudo ldapadd -x -H ldap://localhost -D cn=admin,dc=firma,dc=lan -W -f /root/struktuur.ldif
 ```
 
 `-D` määrab sisselogimiseks kasutatava DN-i, `-W` küsib tema parooli ja `-f` määrab sisendfaili. Kasuta eelmises sammus valitud **LDAP-i administraatori parooli**.
@@ -145,18 +147,18 @@ ldapadd -x -H ldap://localhost -D cn=admin,dc=firma,dc=lan -W -f /root/struktuur
 SSSD nõuab parooliga autentimiseks krüpteeritud ühendust. Loome labori jaoks isesigneeritud sertifikaadi, mida klient hiljem usaldama seadistatakse.
 
 ```bash
-mkdir -p /etc/ldap/tls
-chmod 755 /etc/ldap/tls
+sudo mkdir -p /etc/ldap/tls
+sudo chmod 755 /etc/ldap/tls
 
-openssl req -x509 -newkey rsa:3072 -noenc -days 365 \
+sudo openssl req -x509 -newkey rsa:3072 -noenc -days 365 \
   -keyout /etc/ldap/tls/ldap.key \
   -out /etc/ldap/tls/ldap.crt \
   -subj "/CN=ldap.firma.lan" \
   -addext "subjectAltName=DNS:ldap.firma.lan,IP:10.100.0.4"
 
-chown root:openldap /etc/ldap/tls/ldap.key
-chmod 640 /etc/ldap/tls/ldap.key
-chmod 644 /etc/ldap/tls/ldap.crt
+sudo chown root:openldap /etc/ldap/tls/ldap.key
+sudo chmod 640 /etc/ldap/tls/ldap.key
+sudo chmod 644 /etc/ldap/tls/ldap.crt
 ```
 
 Sertifikaadi nimi ja IP peavad vastama sinu serverile. Privaatvõti peab olema loetav teenuse kasutajale `openldap`.
@@ -164,7 +166,7 @@ Sertifikaadi nimi ja IP peavad vastama sinu serverile. Privaatvõti peab olema l
 Loo seadistusmuudatuse fail:
 
 ```bash
-nano /root/tls.ldif
+sudo nano /root/tls.ldif
 ```
 
 ```ldif
@@ -180,8 +182,8 @@ olcTLSCertificateKeyFile: /etc/ldap/tls/ldap.key
 Rakenda muudatus kohaliku administraatoriühenduse kaudu:
 
 ```bash
-ldapmodify -Q -Y EXTERNAL -H ldapi:/// -f /root/tls.ldif
-systemctl restart slapd
+sudo ldapmodify -Q -Y EXTERNAL -H ldapi:/// -f /root/tls.ldif
+sudo systemctl restart slapd
 ```
 
 `ldapi:///` kasutab selle masina kohalikku soklit. `-Y EXTERNAL` võimaldab administraatoril ennast kohaliku Linuxi konto kaudu tuvastada.
@@ -189,7 +191,7 @@ systemctl restart slapd
 Kontrolli StartTLS-i, määrates testis usaldatavaks loodud sertifikaadi:
 
 ```bash
-LDAPTLS_CACERT=/etc/ldap/tls/ldap.crt ldapwhoami -x -ZZ -H ldap://ldap.firma.lan
+sudo LDAPTLS_CACERT=/etc/ldap/tls/ldap.crt ldapwhoami -x -ZZ -H ldap://ldap.firma.lan
 ```
 
 Oodatud vastus on **`anonymous`**. See tähendab, et krüpteeritud ühendus õnnestus; kasutajaga sisselogimist selles käsus veel ei tehtud. `-ZZ` nõuab StartTLS-i õnnestumist.
@@ -205,7 +207,7 @@ Oodatud vastus on **`anonymous`**. See tähendab, et krüpteeritud ühendus õnn
 Genereeri Mardile valitud parooli räsi:
 
 ```bash
-slappasswd
+sudo slappasswd
 ```
 
 Sisesta parool kaks korda ja kopeeri väljundist kogu räsi koos algusega `{SSHA}`.
@@ -215,7 +217,7 @@ Sisesta parool kaks korda ja kopeeri väljundist kogu räsi koos algusega `{SSHA
 Loo fail:
 
 ```bash
-nano /root/kasutaja.ldif
+sudo nano /root/kasutaja.ldif
 ```
 
 Lisa järgmine sisu. Asenda `ASENDA_PAROOLIRASIGA` genereeritud **terve räsiga**. Kirjete vahele jäta tühi rida.
@@ -246,7 +248,7 @@ Kasutaja `gidNumber` peab vastama tema põhigrupi GID-le. Vali kasutamata numbri
 ### Import ja kontroll
 
 ```bash
-chmod 600 /root/kasutaja.ldif
+sudo chmod 600 /root/kasutaja.ldif
 
 sudo env LDAPTLS_CACERT=/etc/ldap/tls/ldap.crt ldapadd -x -ZZ -H ldap://ldap.firma.lan -D 'cn=admin,dc=firma,dc=lan' -W -f /root/kasutaja.ldif
 ```
@@ -270,16 +272,16 @@ Pärast LAM-i seadistamist näed seal ka käsurealt loodud kontot. Edasistes kli
 Paigalda LAM koos Apache'i ja PHP-ga:
 
 ```bash
-apt install apache2 libapache2-mod-php ldap-account-manager
+sudo apt install apache2 libapache2-mod-php ldap-account-manager
 ```
 
 Kui paigaldus küsib veebiserverit, vali **apache2**; veebiaadressi aliaseks jäta **lam**.
 
 ```bash
-a2enconf ldap-account-manager
-apache2ctl configtest
-systemctl enable --now apache2
-systemctl restart apache2
+sudo a2enconf ldap-account-manager
+sudo apache2ctl configtest
+sudo systemctl enable --now apache2
+sudo systemctl restart apache2
 ```
 
 Ava klientarvuti veebilehitsejas:
@@ -342,7 +344,7 @@ http://10.100.0.4/lam/
 
 10. Naase LAM-i sisselogimislehele. Logi sisse kontoga **`admin`** ja kasuta **LDAP-i administraatori parooli**.
 
-![login](assets/openldap/login.jpg){ width="75%" }
+    ![login](assets/openldap/login.jpg){ width="75%" }
 
 
 ---
@@ -372,8 +374,8 @@ Määra **Set password** nupu abil kasutajale vähemalt 10 märgi pikkune parool
 **Järgmised tegevused tee Debian klientarvutis.**
 
 ```bash
-apt update
-apt install sssd-ldap sssd-tools libnss-sss libpam-sss ldap-utils ca-certificates openssh-client
+sudo apt update
+sudo apt install sssd-ldap sssd-tools libnss-sss libpam-sss ldap-utils ca-certificates openssh-client
 ```
 
 Kontrolli, et `ldap.firma.lan` laheneb serveri aadressiks, nagu juhendi alguses seadistasid.
@@ -381,14 +383,14 @@ Kontrolli, et `ldap.firma.lan` laheneb serveri aadressiks, nagu juhendi alguses 
 Kopeeri serveri avalik sertifikaat kliendile. Asenda `student` serveris olemasoleva Linuxi kasutajaga, kellel on SSH-ligipääs:
 
 ```bash
-scp student@10.100.0.4:/etc/ldap/tls/ldap.crt /usr/local/share/ca-certificates/labor-ldap.crt
-update-ca-certificates
+sudo scp student@10.100.0.4:/etc/ldap/tls/ldap.crt /usr/local/share/ca-certificates/labor-ldap.crt
+sudo update-ca-certificates
 ```
 
 Kontrolli sertifikaadi usaldamist ja krüpteeritud ühendust:
 
 ```bash
-ldapwhoami -x -ZZ -H ldap://ldap.firma.lan
+sudo ldapwhoami -x -ZZ -H ldap://ldap.firma.lan
 ```
 
 Oodatud vastus on **`anonymous`**. Enne SSSD seadistamist peab see kontroll õnnestuma.
@@ -400,7 +402,7 @@ Oodatud vastus on **`anonymous`**. Enne SSSD seadistamist peab see kontroll õnn
 Loo fail:
 
 ```bash
-nano /etc/sssd/sssd.conf
+sudo nano /etc/sssd/sssd.conf
 ```
 
 Lisa sisu:
@@ -434,9 +436,9 @@ ldap_tls_reqcert = demand
 Määra faili omanik ja õigused ning kontrolli seadistust:
 
 ```bash
-chown root:root /etc/sssd/sssd.conf
-chmod 600 /etc/sssd/sssd.conf
-sssctl config-check
+sudo chown root:root /etc/sssd/sssd.conf
+sudo chmod 600 /etc/sssd/sssd.conf
+sudo sssctl config-check
 ```
 
 Kontrolli failis `/etc/nsswitch.conf`, et **`passwd` ja `group` ridadel oleks `sss`**. Säilita nende ridade muud olemasolevad allikad. Näiteks:
@@ -449,10 +451,10 @@ group:  files systemd sss
 Luba PAM-is SSSD ja kodukausta automaatne loomine:
 
 ```bash
-pam-auth-update --enable sss mkhomedir
-systemctl enable --now sssd
-systemctl restart sssd
-systemctl status sssd
+sudo pam-auth-update --enable sss mkhomedir
+sudo systemctl enable --now sssd
+sudo systemctl restart sssd
+sudo systemctl status sssd
 ```
 
 `libnss-sss` teeb LDAP-kasutaja Linuxile nähtavaks. `libpam-sss` vahendab sisselogimise paroolikontrolli. `mkhomedir` loob kasutaja kodukausta **selles klientarvutis** esimesel sisselogimisel.
@@ -484,10 +486,10 @@ Logid vastavas masinas:
 
 ```bash
 # LDAP-serveris
-journalctl -u slapd -n 30 --no-pager
+sudo journalctl -u slapd -n 30 --no-pager
 
 # Klientarvutis
-journalctl -u sssd -n 30 --no-pager
+sudo journalctl -u sssd -n 30 --no-pager
 ```
 
 ---
